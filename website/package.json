@@ -1,0 +1,38 @@
+{
+  "name": "constituent-power",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "data": "node scripts/build-data.mjs",
+    "dev": "npm run data && vite --host 127.0.0.1",
+    "typecheck": "npm run data && tsc --noEmit",
+    "build": "npm run typecheck && vite build",
+    "preview": "vite preview --host 127.0.0.1",
+    "export": "npm run data && tsx scripts/export.ts",
+    "verify:pptx": "python3 scripts/check-pptx.py",
+    "verify:browser": "node scripts/check-browser.mjs"
+  },
+  "dependencies": {
+    "@fontsource-variable/inter": "^5.2.0",
+    "@fontsource-variable/source-serif-4": "^5.2.0",
+    "fuse.js": "^7.1.0",
+    "lucide-react": "^0.548.0",
+    "motion": "^12.23.0",
+    "pptxgenjs": "^4.0.1",
+    "react": "^19.2.0",
+    "react-dom": "^19.2.0"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "^4.11.0",
+    "@types/node": "^24.0.0",
+    "@types/react": "^19.2.0",
+    "@types/react-dom": "^19.2.0",
+    "@vitejs/plugin-react": "^5.1.0",
+    "lighthouse": "^13.0.0",
+    "playwright": "^1.58.0",
+    "tsx": "^4.21.0",
+    "typescript": "^5.9.0",
+    "vite": "^7.2.0"
+  }
+}
