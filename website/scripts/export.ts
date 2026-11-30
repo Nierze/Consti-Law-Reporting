@@ -1,5 +1,6 @@
 import { mkdir } from 'node:fs/promises'
 import { resolve } from 'node:path'
+import { fileURLToPath } from 'node:url'
 import { makePptx } from '../src/pptx'
 import { deckOptions } from '../src/data'
 
@@ -10,6 +11,6 @@ const output = resolve(process.argv[3] ?? 'exports')
 await mkdir(output, {recursive: true})
 for (const {id, slug} of options) {
   const name = resolve(output, `constituent-power-${slug}.pptx`)
-  await makePptx(id).writeFile({fileName: name, compression: true})
+  await makePptx(id, fileURLToPath).writeFile({fileName: name, compression: true})
   console.log(name)
 }

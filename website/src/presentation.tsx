@@ -6,6 +6,7 @@ import { Badges, Correction, Text, type Jump, type OpenCase } from './shared'
 import { Bench, Exercise, Gates, Hierarchy, Procedure, Recall, Streams } from './visuals'
 import { Quiz } from './practice'
 import { lectureSlides } from './projection'
+import { LectureVisual } from './lecture-visual'
 
 export function TeachingVisual({ slide, jump, study = false }: { slide: Slide; jump: Jump; study?: boolean }) {
   if (['O1', 'T1', 'E4'].includes(slide.id)) return <Streams jump={jump}/>
@@ -47,7 +48,7 @@ export function Presentation({ slide, kind, changeKind, onSlide, onStudy, openOv
   const closingQuiz = slide.id === 'C5'
   const next = deck[index + 1]
   const prev = deck[index - 1]
-  const quizAtEnd = (kind === 'partB' && !next) || (kind === 'short' && slide.id === 'C1')
+  const quizAtEnd = kind === 'short' && slide.id === 'C1'
   const rail: ReadonlyArray<readonly [string, string, string?]> = kind === 'partB' ? partBTopics : syllabus
   const showTimer = presenter
   const [started, setStarted] = useState(() => Date.now())
@@ -122,18 +123,19 @@ export function Presentation({ slide, kind, changeKind, onSlide, onStudy, openOv
             <div key={slide.id} className="stage-viewport" role="region" aria-label="Slide content" tabIndex={0}>
               <m.div className="stage-content" initial={opening ? false : {opacity: .4}} animate={{opacity: 1}} transition={{duration: 0.2}}>
                 <div className="stage-copy">
-                  {!lecture && <div className="eyebrow stage-kicker"><span className="gold-rule"/> {opening ? 'The 1987 Philippine Constitution' : slide.title}</div>}
+                  {!lecture && !partB?.issue && (opening || slide.title.toLowerCase() !== headline.toLowerCase()) && <div className="eyebrow stage-kicker"><span className="gold-rule"/> {opening ? 'The 1987 Philippine Constitution' : slide.title}</div>}
                   {opening ? <><h1 className="cover-title">Constituent<br/><em>Power</em></h1><p className="cover-thesis">Sovereignty resides in the people.</p><p className="stage-sub"><Text text={slide.key} onCase={onCase} context={slide.id}/></p></>
-                    : <h1 className={headline.length > 145 ? 'long-key' : ''}><Text text={headline} onCase={onCase} context={slide.id}/></h1>}
+                    : <h1 className={headline.length > 145 ? 'long-key' : ''}>{partB?.issue ? headline : <Text text={headline} onCase={onCase} context={slide.id}/>}</h1>}
+                  {partB?.issue && <p className="stage-case-issue">{partB.issue}</p>}
                   {lead && <p className="stage-lead"><Text text={lead} onCase={onCase} context={slide.id}/></p>}
                   {lecture?.points && <ul className="stage-points">{lecture.points.map(point => <li key={point}><Text text={point} onCase={onCase} context={slide.id}/></li>)}</ul>}
                   {slide.recent && <div className="stage-recent"><strong>As of {data.asOf}</strong><p>{data.caveat}</p></div>}
                   {!!slide.correctionIds.length && !lecture && !opening && <Correction compact item={data.corrections[slide.correctionIds[0] - 1]}/>}
                   {!mainVisual && !closingQuiz && quote && <blockquote className="stage-quote"><span className={highlighted ? 'quote-highlight' : ''}>{quote}</span><cite><button className="inline-link" onClick={() => openSources(slide)}>Verbatim excerpt · View citation</button></cite></blockquote>}
-                  {(slide.id === 'C1' || quizAtEnd) && <button className="primary" onClick={openQuiz}>Start class quiz<ArrowRight size={17}/></button>}
+                  {slide.id === 'C1' && <button className="primary" onClick={openQuiz}>Start class quiz<ArrowRight size={17}/></button>}
                   {slide.id === 'C2' && <button className="small-button" onClick={() => onStudy('C2')}>Read all corrections <BookOpen size={15}/></button>}
                 </div>
-                {partB ? <dl className="lecture-panels">{partB.panels.map(panel => <div key={panel.label}><dt>{panel.label}</dt><dd><Text text={panel.detail} onCase={onCase}/></dd></div>)}</dl> : mainVisual && <TeachingVisual slide={slide} jump={onSlide}/>}
+                {partB ? <LectureVisual id={slide.id} panels={partB.panels} onCase={onCase}/> : mainVisual && <TeachingVisual slide={slide} jump={onSlide}/>}
                 {closingQuiz && <Quiz item={data.quiz[7]} jump={onStudy} onCase={onCase} live/>}
               </m.div>
             </div>
@@ -168,7 +170,7 @@ export function Presentation({ slide, kind, changeKind, onSlide, onStudy, openOv
         <div className="slide-controls">
           <button className="icon-button" aria-label="Previous slide" disabled={!prev && !highlighted} onClick={() => step(-1)}><ArrowLeft size={20}/></button>
           <span className="counter" aria-live="polite">{String(index + 1).padStart(2, '0')} <span>/</span> {deck.length}</span>
-          <button className="next-button" aria-label="Next slide" disabled={!next && kind === 'full' && (!quote || mainVisual || highlighted)} onClick={() => step(1)}>Next<ArrowRight size={18}/></button>
+          <button className="next-button" aria-label="Next slide" disabled={!next && !quizAtEnd && (!quote || mainVisual || highlighted)} onClick={() => step(1)}>Next<ArrowRight size={18}/></button>
         </div>
       </div>
       <div className="presentation-footer">
@@ -183,7 +185,7 @@ export function Presentation({ slide, kind, changeKind, onSlide, onStudy, openOv
 export function Overview({ kind, jump }: { kind: DeckKind; jump: Jump }) {
   const deck = getDeck(kind)
   function slideButton(item: Slide) {
-    return <button key={item.id} onClick={() => jump(item.id)}><span className="eyebrow">{String(deck.indexOf(item) + 1).padStart(2, '0')} · {item.id}</span><strong>{item.title}</strong>{item.correctionIds.length > 0 && <CircleAlert size={14} aria-label="Correction"/>}</button>
+    return <button key={item.id} onClick={() => jump(item.id)}><span className="eyebrow">{String(deck.indexOf(item) + 1).padStart(2, '0')} · {item.id}</span><strong>{item.title}</strong>{item.partB?.issue && <small>{item.partB.issue}</small>}{item.correctionIds.length > 0 && <CircleAlert size={14} aria-label="Correction"/>}</button>
   }
   if (kind !== 'partB') return <div className="overview-grid">{deck.map(slideButton)}</div>
   const groups = [...new Set(deck.map(sectionLabel))]

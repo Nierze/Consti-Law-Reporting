@@ -160,13 +160,47 @@ svg { flex-shrink: 0; vertical-align: middle; }
 .stage-points li { padding-inline-start: .17em; }
 .stage-points li::marker { color: var(--accent); }
 .stage-points strong { color: var(--ink); }
-.part-b-stage .stage-content { gap: clamp(1.15rem, 3cqi, 2.7rem); }
+.part-b-stage .stage-content { gap: clamp(1.15rem, 3cqi, 2.7rem); padding-block: clamp(1rem, 2cqi, 1.75rem); }
 .part-b-stage .stage-kicker { align-items: baseline; text-wrap: pretty; }
 .part-b-stage .stage-lead { font-size: clamp(1rem, 1.65cqi, 1.45rem); }
-.lecture-panels { display: grid; gap: .58rem; min-width: 0; margin: 0; }
-.lecture-panels > div { border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface-raised); padding: clamp(.75rem, 1.5cqi, 1.18rem); }
-.lecture-panels dt { color: var(--accent); font-size: clamp(.85rem, 1.35cqi, 1.14rem); font-weight: 720; line-height: 1.35; }
-.lecture-panels dd { margin: .25rem 0 0; font-size: clamp(.90rem, 1.45cqi, 1.24rem); line-height: 1.46; text-wrap: pretty; }
+.stage-case-issue { margin-block-start: .65rem; color: var(--accent); font-size: clamp(.95rem, 1.55cqi, 1.25rem); font-weight: 700; line-height: 1.35; text-wrap: pretty; }
+.lecture-visual { display: grid; gap: .7rem; min-width: 0; }
+.lecture-art { display: block; width: 100%; height: clamp(8rem, 15cqi, 12.5rem); object-fit: cover; border: 1px solid var(--line); border-radius: var(--radius); }
+.lecture-panels { display: grid; gap: .42rem; min-width: 0; margin: 0; }
+.lecture-panel { position: relative; min-width: 0; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface-raised); padding: .62rem .76rem .62rem 3.15rem; }
+.lecture-panels dt { color: var(--accent); font-size: clamp(.83rem, 1.28cqi, 1.1rem); font-weight: 720; line-height: 1.28; }
+.lecture-panels dd { margin: .24rem 0 0; color: var(--ink); font-size: clamp(.89rem, 1.36cqi, 1.14rem); line-height: 1.42; text-wrap: pretty; }
+.lecture-symbol { position: absolute; inset: .64rem auto auto .72rem; display: grid; place-items: center; width: 1.82rem; aspect-ratio: 1; border-radius: 50%; background: var(--surface); color: var(--accent); border: 1px solid var(--line); }
+.lecture-symbol svg { width: .96rem; height: .96rem; }
+.lecture-sequence .lecture-panels { position: relative; gap: .05rem; }
+.lecture-sequence .lecture-panels::before { content: ''; position: absolute; z-index: 1; inset: 1.42rem auto 2rem 1.6rem; width: 1px; background: var(--line); }
+.lecture-sequence .lecture-panel { border-color: transparent; background: transparent; }
+.lecture-sequence .lecture-symbol { z-index: 2; background: var(--field-raised); border-color: var(--accent); }
+.lecture-vote { padding: .82rem .85rem; border: 1px solid var(--line); border-radius: var(--radius); background: var(--field-deep); }
+.lecture-vote figcaption { color: var(--muted); font-size: .75rem; font-weight: 700; }
+.lecture-vote-groups { display: flex; gap: .42rem; margin-top: .48rem; }
+.lecture-vote-group { flex-basis: 0; min-width: 0; }
+.lecture-vote-group p { display: flex; flex-wrap: wrap; align-items: baseline; gap: .18rem .45rem; margin-bottom: .34rem; color: var(--muted); font-size: .76rem; }
+.lecture-vote-group strong { color: var(--accent); font: 570 clamp(1.3rem, 3cqi, 2.25rem)/1 var(--serif); }
+.lecture-vote-group + .lecture-vote-group strong { color: var(--ink); }
+.lecture-seats { display: flex; gap: .2rem; }
+.lecture-seats i { flex: 1; min-width: 0; aspect-ratio: 1.75; max-height: .76rem; border-radius: .15rem; background: var(--accent); }
+.lecture-vote-group + .lecture-vote-group .lecture-seats i { background: var(--line); }
+.lecture-calendar { position: relative; isolation: isolate; padding-top: .76rem; height: 2.35rem; color: var(--muted); font-size: .72rem; font-weight: 720; }
+.lecture-window { position: absolute; z-index: -1; inset: .35rem 0 auto; height: .3rem; border-radius: 1rem; background: linear-gradient(90deg, var(--line) 0 66.67%, var(--accent) 66.67%); }
+.lecture-calendar span { position: absolute; inset-inline-start: 0; }
+.lecture-calendar span:nth-of-type(2) { inset-inline-start: 66.67%; transform: translateX(-50%); color: var(--accent); }
+.lecture-calendar span:nth-of-type(3) { inset-inline: auto 0; color: var(--accent); }
+.lecture-metrics .lecture-panel:nth-child(-n+2) dt { font: 540 clamp(1.35rem, 3.5cqi, 2.6rem)/1 var(--serif); }
+@container (min-width: 47.5rem) {
+  .lecture-comparison .lecture-panels, .lecture-metrics .lecture-panels { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .lecture-comparison .lecture-panel:nth-child(3), .lecture-metrics .lecture-panel:nth-child(3) { grid-column: 1 / -1; }
+  .lecture-comparison .lecture-panel:nth-child(-n+2), .lecture-metrics .lecture-panel:nth-child(-n+2) { padding: 2.85rem .8rem .72rem; }
+  .lecture-comparison .lecture-panel:nth-child(-n+2) .lecture-symbol, .lecture-metrics .lecture-panel:nth-child(-n+2) .lecture-symbol { inset-inline-start: .8rem; }
+}
+@media (min-width: 820px) and (max-height: 800px) {
+  .lecture-art { height: clamp(6rem, 16svh, 9rem); }
+}
 .stage .cover-title { font-size: clamp(3rem, 15vw, 9rem); line-height: .83; letter-spacing: -.065em; margin: .65rem 0 1.25rem; }
 .cover-title em, .study-hero h1 em { color: var(--gold-light); font-weight: 490; }
 .cover-thesis { font: 500 clamp(1.27rem, 2.5vw, 2.3rem)/1.19 var(--serif); letter-spacing: -.025em; }
@@ -482,6 +516,7 @@ pre { overflow: auto; font-size: .76rem; padding: .55rem; background: var(--surf
 .overview-grid button { display: grid; gap: .28rem; text-align: left; align-content: start; background: var(--surface-raised); border: 1px solid var(--line); border-radius: var(--radius); padding: .62rem; min-height: 92px; }
 .overview-grid button:hover { border-color: var(--accent); }
 .overview-grid button strong { font: 590 1.06rem/1.08 var(--serif); }
+.overview-grid button small { color: var(--muted); font-size: .73rem; line-height: 1.35; }
 .overview-grid button svg { color: var(--warning); }
 .overview-groups { padding: 1rem; }
 .overview-groups section + section { border-block-start: 1px solid var(--line); margin-block-start: .85rem; padding-block-start: .85rem; }

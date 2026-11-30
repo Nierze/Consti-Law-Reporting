@@ -31,7 +31,7 @@ function App() {
   const slide = deck.find(item => item.id === positions[kind]) ?? deck[0]
   const caseItem = dialog?.kind === 'case' ? data.cases[dialog.id - 1] : undefined
   const sourceCaseId = dialog?.kind === 'source' ? dialog.slide.partB?.caseId : undefined
-  const classroomQuestions = kind === 'partB' ? [data.quiz[16], data.quiz[7], data.quiz[3]] : [data.quiz[7], data.quiz[5], data.quiz[14]]
+  const classroomQuestions = [data.quiz[7], data.quiz[5], data.quiz[14]]
 
   useEffect(() => { document.documentElement.dataset.theme = theme }, [theme])
   useEffect(() => {

@@ -34,7 +34,7 @@ try {
   observe(page)
   page.setDefaultTimeout(9000)
   await page.goto(endpoint)
-  await page.getByRole('heading', {name: 'How the Constitution changes'}).waitFor()
+  await page.getByRole('heading', {name: 'Procedure for Amendment and Revision'}).waitFor()
   await check(page, 'desktop-presentation-light')
   await page.getByRole('button', {name: 'Use dark theme'}).click()
   await check(page, 'desktop-presentation-dark')
@@ -52,9 +52,16 @@ try {
   for (const [index, entry] of data.partBSlides.entries()) {
     assert.equal(await page.locator('.deck-slide-id').textContent(), entry.id)
     assert.equal(await page.locator('.stage h1').innerText(), entry.key)
+    if (entry.partB.caseId) {
+      assert.equal(entry.key, entry.title)
+      assert.equal(await page.locator('.stage-case-issue').innerText(), entry.partB.issue)
+    }
     assert.deepEqual(await page.locator('.lecture-panels dt').allTextContents(), entry.partB.panels.map(panel => panel.label))
     assert.deepEqual(await presentationLayout(page), partBLayout, 'Part B controls moved on ' + entry.id)
     assert(await page.locator('.stage-viewport').evaluate(element => element.scrollHeight <= element.clientHeight + 1), entry.id + ' needs desktop scrolling')
+    if (['B1', 'B2', 'B6', 'B9', 'B15', 'B19', 'B20'].includes(entry.id)) await page.locator('.lecture-art').evaluate(image => image.decode())
+    if (entry.id === 'B5') assert.deepEqual(await page.locator('.lecture-seats').evaluateAll(groups => groups.map(group => group.children.length)), [8, 7])
+    if (['B20', 'B31'].includes(entry.id)) assert.deepEqual(await page.locator('.lecture-calendar span').allTextContents(), ['Day 0', 'Day 60', 'Day 90'])
     if (['B1','B5','B9','B19','B20','B21'].includes(entry.id)) {
       await page.waitForTimeout(230)
       await page.screenshot({path: results + '/deck-' + entry.id + '.png'})
@@ -76,9 +83,12 @@ try {
     }
     if (index < data.partB.length - 1) await page.getByRole('button', {name:'Next slide'}).click()
   }
-  await page.getByRole('button', {name:'Start class quiz'}).click()
-  assert.match(await page.getByRole('dialog').innerText(), /Who may propose a revision/)
-  await page.keyboard.press('Escape')
+  await page.getByRole('heading', {name:'Article XVII Recap'}).waitFor()
+  assert(await page.getByRole('button', {name:'Next slide'}).isDisabled())
+  assert.equal(await page.getByRole('button', {name:'Start class quiz'}).count(), 0)
+  await page.keyboard.press('ArrowRight')
+  assert.equal(await page.getByRole('dialog').count(), 0)
+  assert.equal(await page.locator('.deck-slide-id').innerText(), 'B22')
   await page.getByRole('button', {name:'Short 25'}).click()
   await page.getByRole('heading', {name: 'Constituent Power'}).waitFor()
 
@@ -273,7 +283,7 @@ try {
   const phone = await mobile.newPage()
   observe(phone)
   await phone.goto(endpoint)
-  await phone.getByRole('heading', {name:'How the Constitution changes'}).waitFor()
+  await phone.getByRole('heading', {name:'Procedure for Amendment and Revision'}).waitFor()
   await check(phone, 'phone-part-b-light')
   await phone.getByRole('button', {name:'Next slide'}).click()
   assert.equal(await phone.locator('.deck-slide-id').textContent(), 'B2')
@@ -318,7 +328,7 @@ try {
   assert.match(await phoneTooltip.innerText(), /Lambino's requirement/)
   assert.deepEqual(errors, [], 'Browser runtime errors')
   assert.equal(a11y.length, 0, JSON.stringify(a11y.map(item => ({name:item.name, id:item.id, count:item.targets.length, examples:item.targets.slice(0, 3)}))))
-  console.log('Chromium passed all 22 Part B slides, 25 short slides, 13 accessibility audits, 12 quote comparisons, study interactions, and all three downloads.')
+  console.log(`Chromium passed all ${data.partB.length} Part B slides, 25 short slides, 13 accessibility audits, 12 quote comparisons, study interactions, and all three downloads.`)
 } finally {
   await browser.close()
 }

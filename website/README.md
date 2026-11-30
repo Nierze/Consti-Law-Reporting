@@ -1,6 +1,6 @@
 # Constituent Power
 
-A local class presentation and study library for constituent power under the 1987 Philippine Constitution. The default deck follows the research packet’s 25-slide short path. The full deck follows syllabus order and contains 102 slides. Research is dated 2026-11-25.
+A local class presentation and study library for constituent power under the 1987 Philippine Constitution. The default deck covers procedure for amendment and revision. The 25-slide Short deck and 102-slide Full deck cover the broader syllabus. Research is dated 2026-11-25.
 
 ## Run
 
@@ -16,7 +16,7 @@ Open the local URL Vite prints. To serve the production build, run `npm run buil
 
 ## Present and study
 
-Use the header switch to move between Presentation and Study. Presentation opens to Part B, a 22-slide lesson on amendment and revision with the syllabus order, assigned readings, case rulings, speaker notes, and a class quiz. Short and Full cover the broader syllabus. Use ←/→, Space, or Page Up/Page Down to move through the deck. On a quote slide, the first forward step highlights the excerpt. O opens the slide overview, P toggles the presenter notes and timer, L toggles the spotlight, F toggles fullscreen, and B blacks out the stage. Escape restores the stage or closes the active dialog.
+Use the header switch to move between Presentation and Study. Presentation opens to Part B, a 32-slide lesson on amendment and revision with the syllabus order, assigned readings, case reasoning, speaker notes, and a closing recap. Short and Full cover the broader syllabus. Use ←/→, Space, or Page Up/Page Down to move through the deck. On a quote slide, the first forward step highlights the excerpt. O opens the slide overview, P toggles the presenter notes and timer, L toggles the spotlight, F toggles fullscreen, and B blacks out the stage. Escape restores the stage or closes the active dialog.
 
 Study opens to Guides. Choose a syllabus topic to read the doctrine, work through an example, test your recall, and open the matching cases, provisions, and research. Use Chapters for the individual slide notes, filters, bookmarks, and highlights. Press Ctrl/Command+K to search the library. Select text in a chapter entry and use its highlighter, or enter the exact text under Personal notes. Choose Print / PDF to print the current study view, and expand any sections you want printed.
 

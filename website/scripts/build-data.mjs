@@ -129,10 +129,11 @@ const partBSlides = split(partBFile, /^## ([\w.]+) \| (.+)$/gm).flatMap(({groups
     assert(urls.length, `${id} missing sources`)
     const syllabus = code.split('.').slice(0, 2).join('.')
     const status = title.startsWith('Assigned reading') ? 'SCHOLARSHIP · Assigned journal reading' : 'VERIFIED-PRIMARY · See cited authority'
+    const heading = caseItem ? title : entry.Headline
     return {
-      id, title, syllabus, section: 0, key: entry.Headline, takeaway: entry.Headline, explanation: entry.Notes,
+      id, title, syllabus, section: 0, key: heading, takeaway: heading, explanation: entry.Notes,
       quote: 'none', citation: safeText([entry.Citation, ...urls].join('\n')), status, badges: [status.split(' · ')[0]], recent: false, correctionIds: [],
-      partB: {group, lead: entry.Lead, panels, reference: entry.Citation, caseId},
+      partB: {group, lead: entry.Lead, panels, reference: entry.Citation, caseId, issue: caseItem ? entry.Headline : ''},
     }
   }),
 )
@@ -217,7 +218,7 @@ const documents = [
   { id: 'outline', title: 'Master outline', text: safeText(body(outline)) },
   { id: 'practice-supplement', title: 'Additional teaching activities', text: safeText(parts[4].body) },
 ]
-const expected = { slides: 102, partBSlides: 22, cases: 32, quiz: 35, cards: 38, scenarios: 10, diagrams: 10, tables: 8, timeline: 5, short: 25, full: 102, sources: 106, corrections: 21, glossary: 52, guides: 9 }
+const expected = { slides: 102, partBSlides: 32, cases: 32, quiz: 35, cards: 38, scenarios: 10, diagrams: 10, tables: 8, timeline: 5, short: 25, full: 102, sources: 106, corrections: 21, glossary: 52, guides: 9 }
 const data = { asOf, caveat, slides, partBSlides, sections, partB, short, full, cases, timeline, tables, quiz, cards, scenarios, diagrams, sources, corrections, glossary, documents, guides }
 assert.equal(timeline.flatMap(era => era.events).length, 89, 'timeline events count')
 assert.equal(tables.flatMap(table => table.grids).length, 9, 'comparison grids count')

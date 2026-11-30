@@ -33,7 +33,8 @@ for kind, slug in (('partB', 'part-b'), ('short', 'short'), ('full', 'full')):
         assert zip_file.testzip() is None
         assert sum(bool(re.fullmatch(r'ppt/slides/slide\d+\.xml', name)) for name in names) == len(data[kind])
         assert sum(bool(re.fullmatch(r'ppt/notesSlides/notesSlide\d+\.xml', name)) for name in names) == len(data[kind])
-        assert not any(name.startswith('ppt/media/') and not name.endswith('/') for name in names), 'Expected native content'
+        photos = [name for name in names if name.startswith('ppt/media/') and not name.endswith('/')]
+        assert bool(photos) == (kind == 'partB'), 'Editorial images belong in the Part B deck'
         native_shapes = native_tables = text_shapes = 0
         declared_fonts = set()
         size = ET.fromstring(zip_file.read('ppt/presentation.xml')).find('p:sldSz', NAMESPACES)
@@ -55,10 +56,14 @@ for kind, slug in (('partB', 'part-b'), ('short', 'short'), ('full', 'full')):
                 assert badge in shape_text, (slide_id, badge)
             if lecture := slide.get('partB'):
                 assert slide['key'] in shape_text, (slide_id, 'headline on slide')
+                if lecture['caseId'] is not None:
+                    assert slide['key'] == slide['title'] and lecture['issue'] in shape_text, (slide_id, 'case name and issue')
                 assert slide['explanation'] in note_text, (slide_id, 'speaker notes')
                 assert lecture['reference'] in shape_text, (slide_id, 'source on slide')
                 for panel in lecture['panels']:
                     assert panel['label'] in shape_text and panel['detail'] in shape_text, (slide_id, panel['label'])
+                if slide_id in ('B1', 'B2', 'B6', 'B9', 'B15', 'B19', 'B20'):
+                    assert tree.find('.//p:pic', NAMESPACES) is not None, (slide_id, 'editorial illustration')
             banned = r'https?://[^\s]*(?:juris\.ph/case/|inquirer\.net|journals\.sagepub\.com)'
             assert not re.search(banned, note_text), slide_id
             if slide['recent']:
