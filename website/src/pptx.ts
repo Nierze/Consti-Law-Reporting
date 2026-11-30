@@ -1,5 +1,5 @@
 import PptxGenJS from 'pptxgenjs'
-import { channels, data, featuredQuote, getDeck, isQuote, lambinoSeats, plain, procedure, projectionLead, santiagoSeats, sectionLabel, sourceFor, type DeckKind, type Slide } from './data'
+import { channels, data, deckOption, featuredQuote, getDeck, isQuote, lambinoSeats, plain, procedure, projectionLead, santiagoSeats, sectionLabel, sourceFor, type DeckKind, type Slide } from './data'
 
 const color = { navy: '101E32', blue: '192B43', line: '526077', white: 'FBF6E9', gold: 'E6C779', muted: 'BAC6D7', warning: 'FFC1C2' }
 const serif = 'Georgia'
@@ -7,6 +7,7 @@ const sans = 'Arial'
 const W = 13.3333
 
 function footerCitation(slide: Slide) {
+  if (slide.partB) return slide.partB.reference
   const sources = sourceFor(slide)
   if (sources.length) return sources.slice(0, 2).map(source => source.title).join(' · ') + (sources.length > 2 ? ' · More in notes' : '')
   const text = plain(slide.citation).replace(/https?:\/\/[^\s;]+/g, link => new URL(link).hostname.replace(/^www\./, ''))
@@ -16,17 +17,19 @@ function footerCitation(slide: Slide) {
 export function makePptx(kind: DeckKind) {
   const pptx = new PptxGenJS()
   pptx.layout = 'LAYOUT_WIDE'
-  pptx.title = 'Constituent Power under the 1987 Philippine Constitution'
-  pptx.subject = `Constitutional Law · ${kind === 'short' ? 'Short deck' : 'Full deck'}`
+  pptx.title = kind === 'partB' ? 'Procedure for Amendment and Revision of the Constitution' : 'Constituent Power under the 1987 Philippine Constitution'
+  pptx.subject = `Constitutional Law · ${deckOption(kind).title}`
   pptx.company = 'Constitutional Law Study Library'
   pptx.theme = {headFontFace: serif, bodyFontFace: sans}
 
   const deck = getDeck(kind)
   deck.forEach((entry, index) => {
-    const slide = pptx.addSlide()
+    const lecture = entry.partB
+    if (lecture && lecture.group !== deck[index - 1]?.partB?.group) pptx.addSection({title: lecture.group})
+    const slide = pptx.addSlide(lecture ? {sectionTitle: lecture.group} : undefined)
     slide.background = {color: color.navy}
     function text(value: string, x: number, y: number, w: number, h: number, fontSize: number, options: PptxGenJS.TextPropsOptions = {}) {
-      slide.addText(value, {x, y, w, h, lang: 'en-PH', fontFace: sans, fontSize, margin: 0, color: color.white, valign: 'middle', breakLine: false, ...options})
+      slide.addText(value, {x, y, w, h, lang: 'en-PH', fontFace: sans, fontSize, margin: 0, color: color.white, valign: 'middle', isTextBox: true, breakLine: false, ...options})
     }
     function rule(x: number, y: number, w: number, h = 0, line = color.line) {
       slide.addShape(pptx.ShapeType.line, {x, y, w: Math.abs(w), h: Math.abs(h), flipH: w < 0, flipV: h < 0, line: {color: line, width: 0.8}})
@@ -60,18 +63,34 @@ export function makePptx(kind: DeckKind) {
     const graphicX = 7.27
     const graphicW = 5.24
 
-    rule(.72, .52, .43, 0, color.gold)
-    text(`${section.toUpperCase()}   /   ${entry.id}`, 1.25, .37, 10.85, .3, 12, {bold: true, charSpacing: 1.4, color: color.gold})
-    text(opening ? 'THE 1987 PHILIPPINE CONSTITUTION' : plain(entry.title), .73, 1.03, 11.8, .48, 15, {bold: true, color: color.muted})
-    if (opening) {
-      text('Constituent\nPower', .69, 1.59, 6.2, 2.46, 70, {fontFace: serif, color: color.gold, bold: false, valign: 'top'})
-      text('Sovereignty resides in the people.', .74, 4.17, 6.1, .66, 25, {fontFace: serif, italic: true})
-      text(key, .74, 4.92, 6.1, .86, 16, {color: color.muted})
+    if (lecture) {
+      text(lecture.group.toUpperCase(), .73, .49, 11.8, .32, 13, {bold: true, charSpacing: 1.1, color: color.gold})
+      text(entry.title, .73, 1.32, 5.85, .76, 17, {bold: true, color: color.muted, valign: 'bottom'})
+      text(entry.key, .69, 2.28, 5.98, 2.18, entry.key.length > 48 ? 37 : 42, {fontFace: serif, valign: 'top'})
+      text(lecture.lead, .73, 4.63, 5.63, 1.22, 19, {color: color.muted, valign: 'top'})
     } else {
-      text(key, .72, 1.82, keyWidth, keyHeight, keySize, {fontFace: serif, valign: 'top'})
+      rule(.72, .52, .43, 0, color.gold)
+      text(`${section.toUpperCase()}   /   ${entry.id}`, 1.25, .37, 10.85, .3, 12, {bold: true, charSpacing: 1.4, color: color.gold})
+      text(opening ? 'THE 1987 PHILIPPINE CONSTITUTION' : plain(entry.title), .73, 1.03, 11.8, .48, 15, {bold: true, color: color.muted})
+      if (opening) {
+        text('Constituent\nPower', .69, 1.59, 6.2, 2.46, 70, {fontFace: serif, color: color.gold, bold: false, valign: 'top'})
+        text('Sovereignty resides in the people.', .74, 4.17, 6.1, .66, 25, {fontFace: serif, italic: true})
+        text(key, .74, 4.92, 6.1, .86, 16, {color: color.muted})
+      } else {
+        text(key, .72, 1.82, keyWidth, keyHeight, keySize, {fontFace: serif, valign: 'top'})
+      }
     }
 
-    if (opening || branches) {
+    if (lecture) {
+      lecture.panels.forEach(({label, detail}, i) => {
+        const x = 7.04
+        const width = 5.52
+        const y = (lecture.panels.length === 2 ? 2.06 : 1.60) + i * 1.50
+        slide.addShape(pptx.ShapeType.rect, {x, y, w: width, h: 1.31, fill: {color: color.blue}, line: {color: color.line, width: .8}})
+        text(label, x + .21, y + .15, width - .42, .26, 15, {bold: true, color: color.gold})
+        text(detail, x + .21, y + .48, width - .42, .69, 16, {valign: 'top'})
+      })
+    } else if (opening || branches) {
       block('The sovereign people', graphicX + 1.12, 1.83, 3, .66, true)
       const labels = channels.map(channel => [channel.title, channel.article])
       for (let i = 0; i < labels.length; i++) {
@@ -135,7 +154,9 @@ export function makePptx(kind: DeckKind) {
     text(`${index + 1} / ${deck.length}`, 11.06, 6.82, 1.55, .33, 13, {align:'right', color:color.gold})
 
     const notes = [
-      `${entry.id} · ${entry.title}`, plain(entry.key), plain(entry.explanation),
+      `${entry.id} · ${entry.title}`, plain(entry.key),
+      ...(lecture ? [lecture.lead, lecture.panels.map(({label, detail}) => `${label}\n${detail}`).join('\n\n')] : []),
+      plain(entry.explanation),
       isQuote(entry.quote) ? `Quote / provision\n${entry.quote}` : `Quote / provision: ${entry.quote}`,
       `Citation\n${plain(entry.citation)}`,
       ...sources.map(source => `${source.title} · ${source.status}${source.urls.length ? '\n' + source.urls.join('\n') : ''}`),

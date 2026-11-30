@@ -13,7 +13,7 @@ export function Quiz({ item, jump, onCase, live = false }: { item: QuizItem; jum
     <div className="eyebrow">{live ? 'Class quiz' : item.id} · {item.kind === 'MC' ? 'Multiple choice' : item.kind === 'TF' ? 'True / false' : 'Short answer'} {item.reported && <Badges values={['SECONDARY']}/>}</div>
     <h3><Text text={item.question} onCase={onCase}/></h3>
     <form onSubmit={submit}>
-      {item.options.length > 0 ? <div className="quiz-options">{item.options.map(option => <button type="button" className={revealed && option.key === item.answer ? 'correct-option' : ''} aria-pressed={chosen === option.key} key={option.key} onClick={() => { setChosen(option.key); setRevealed(false) }}><Text text={option.text}/></button>)}</div>
+      {item.options.length > 0 ? <div className="quiz-options">{item.options.map(option => <button type="button" className={revealed && option.key === item.answer ? 'correct-option' : ''} aria-pressed={chosen === option.key} key={option.key} onClick={() => { setChosen(option.key); setRevealed(false) }}><Text text={option.text} glossary={false}/></button>)}</div>
         : <label className="short-answer">Your answer<textarea value={response} onChange={event => setResponse(event.target.value)} rows={2}/></label>}
       <button className="primary" type="submit">{live || !item.options.length ? 'Reveal answer' : 'Check answer'}<ArrowRight size={16}/></button>
     </form>

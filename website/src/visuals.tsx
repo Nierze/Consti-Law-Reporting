@@ -71,8 +71,8 @@ export function Bench({ santiago = false }: { santiago?: boolean }) {
   </figure>
 }
 
-export function Recall({ jump }: { jump: Jump }) {
-  const [after, setAfter] = useState(true)
+export function Recall({ jump, historical = false }: { jump: Jump; historical?: boolean }) {
+  const [after, setAfter] = useState(!historical)
   const [showProcess, setShowProcess] = useState(false)
   const grid = data.tables.find(table => table.id === 4)!.grids[0]
   const thresholds = [['25%', 'Up to 20,000', ''], ['20%', '20,000–75,000', '5,000 minimum'], ['15%', '75,000–300,000', '15,000 minimum'], ['10%', 'Over 300,000', '45,000 minimum']]

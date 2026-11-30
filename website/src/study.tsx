@@ -1,19 +1,22 @@
 import { Fragment, useEffect, useMemo, useRef, useState, type Dispatch, type SetStateAction } from 'react'
 import Fuse from 'fuse.js'
-import { ArrowUpRight, Bookmark, BookOpen, ChevronRight, FileText, Highlighter, Printer, Search, Scale } from 'lucide-react'
+import { ArrowLeft, ArrowRight, ArrowUpRight, Bookmark, BookOpen, ChevronRight, FileText, Highlighter, Printer, Search, Scale } from 'lucide-react'
 import { data, isQuote, plain, sectionLabel, slides, syllabus, type Case, type Slide } from './data'
-import { Badges, Correction, SourceRow, Text, type Jump, type OpenCase } from './shared'
+import { Badges, Correction, References, SourceRow, Text, useStored, type Jump, type OpenCase } from './shared'
 import { TeachingVisual } from './presentation'
 import { Practice } from './practice'
 import { DoctrineSequence } from './visuals'
+import { caseRoles } from './case-people'
 
-export const studyTabs = ['Chapters', 'Cases', 'Timeline', 'Compare', 'Practice', 'Mistakes', 'Sources', 'Saved'] as const
+export const studyTabs = ['Guides', 'Chapters', 'Cases', 'Timeline', 'Compare', 'Practice', 'Mistakes', 'Sources', 'Saved'] as const
 export type StudyTab = typeof studyTabs[number]
 export type Personal = Record<string, { booked?: boolean; note?: string; highlights?: string[] }>
 type SetPersonal = Dispatch<SetStateAction<Personal>>
 type SearchEntry = { kind: StudyTab; id: string; title: string; text: string; meta?: string }
 
 const searchIndex: SearchEntry[] = [
+  ...data.guides.flatMap(guide => guide.sections.map(section => ({kind: 'Guides' as const, id: section.id, title: section.heading, text: section.body, meta: guide.title}))),
+  ...data.guides.map(guide => ({kind: 'Guides' as const, id: guide.id, title: guide.title, text: guide.questions.map(item => item.prompt + ' ' + item.answer).join(' ')})),
   ...data.slides.map(slide => ({kind: 'Chapters' as const, id: slide.id, title: slide.title, text: [slide.key, slide.explanation, slide.quote, slide.citation, slide.status].join(' '), meta: slide.syllabus })),
   ...data.cases.map(item => ({kind: 'Cases' as const, id: String(item.id), title: item.title, text: item.fields.map(field => field.text).join(' '), meta: 'Case digest'})),
   ...data.timeline.flatMap(era => era.events.map((event, index) => ({kind: 'Timeline' as const, id: `event-${era.id}-${index}`, title: event.event, text: [event.meaning, event.source, event.status].join(' '), meta: event.date}))),
@@ -114,7 +117,13 @@ function ReadingBlock({ slide, personal, setPersonal, openSource, onCase, jump }
 }
 
 function CaseLibrary({ onCase }: { onCase: OpenCase }) {
-  return <div className="case-grid">{data.cases.map(item => <CaseCard key={item.id} item={item} onCase={onCase}/>)}</div>
+  return <>
+    <div className="case-name-key">
+      <p>Hover, focus, or tap a name to see their role in the case.</p>
+      <ul aria-label="Case name colors">{Object.entries(caseRoles).map(([role, label]) => <li key={role} data-case-role={role}>{label}</li>)}</ul>
+    </div>
+    <div className="case-grid">{data.cases.map(item => <CaseCard key={item.id} item={item} onCase={onCase}/>)}</div>
+  </>
 }
 
 function CaseCard({ item, onCase }: { item: Case; onCase: OpenCase }) {
@@ -122,13 +131,14 @@ function CaseCard({ item, onCase }: { item: Case; onCase: OpenCase }) {
   const essentials = item.fields.filter(field => /^(facts|issues?|ruling|doctrine)/i.test(field.label))
   return <article className="case-card" id={'case-' + item.id}><div className="case-face" key={String(flip)}>
     <span className="eyebrow"><Scale size={15}/> CASE {String(item.id).padStart(2, '0')}</span>
-    <h3>{item.title}</h3>
-    {flip ? <dl className="case-preview">{(essentials.length ? essentials : item.fields).map(field => <Fragment key={field.label}><dt>{field.label}</dt><dd><Text text={field.text}/></dd></Fragment>)}</dl> : <><p>{item.fields.find(field => field.label.startsWith('G.R.'))?.text ?? item.status}</p><Badges values={item.badges}/></>}
+    <h3><Text text={item.title} caseId={item.id}/></h3>
+    {flip ? <dl className="case-preview">{(essentials.length ? essentials : item.fields).map(field => <Fragment key={field.label}><dt><Text text={field.label} caseId={item.id}/></dt><dd><Text text={field.text} caseId={item.id}/></dd></Fragment>)}</dl> : <><p><Text text={item.fields.find(field => field.label.startsWith('G.R.'))?.text ?? item.status} caseId={item.id}/></p><Badges values={item.badges}/></>}
   </div><div className="row-wrap"><button className="small-button" aria-pressed={flip} onClick={() => setFlip(!flip)}>{flip ? 'Show case name' : 'Flip for case brief'}</button><button className="inline-link" onClick={() => onCase(item.id)}>Full digest<ArrowUpRight size={15}/></button></div></article>
 }
 
-export function CaseDetail({ item, onCase }: { item: Case; onCase: OpenCase }) {
-  return <div className="case-detail"><Badges values={item.badges}/><dl>{item.fields.map(field => <Fragment key={field.label}><dt>{field.label}</dt><dd><Text text={field.text} onCase={id => { if (id !== item.id) onCase(id) }}/></dd></Fragment>)}</dl></div>
+export function CaseDetail({ item, onCase, showNames }: { item: Case; onCase: OpenCase; showNames: boolean }) {
+  const caseId = showNames ? item.id : undefined
+  return <div className="case-detail"><Badges values={item.badges}/><dl>{item.fields.map(field => <Fragment key={field.label}><dt><Text text={field.label} caseId={caseId}/></dt><dd><Text text={field.text} caseId={caseId} onCase={id => { if (id !== item.id) onCase(id) }}/></dd></Fragment>)}</dl></div>
 }
 
 function Timeline({ onCase }: { onCase: OpenCase }) {
@@ -194,9 +204,74 @@ function LibrarySources({ onCase, anchor }: { onCase: OpenCase; anchor: string }
   </>
 }
 
-const headings: Record<StudyTab, [string, string]> = {
-  Chapters: ['Read by syllabus', 'Read the full explanation, verbatim provision, citation and verification for every slide.'],
-  Cases: ['Case digests', 'Read the Court’s reasoning, votes and separate opinions in the 31 supplied digests.'],
+function GuideReader({ guide, select, jump, onCase }: { guide: typeof data.guides[number]; select: Jump; jump: Jump; onCase: OpenCase }) {
+  const position = data.guides.indexOf(guide)
+  const previous = data.guides[position - 1]
+  const next = data.guides[position + 1]
+  const context = guide.readings[0]
+  const concepts = guide.sections.filter(section => section.caseId === null)
+  const cases = guide.sections.filter(section => section.caseId !== null)
+  const explainedCases = new Set(cases.map(section => section.caseId))
+  const related = guide.caseIds.filter(id => !explainedCases.has(id))
+  const part = guide.code.startsWith('a') ? 'A' : 'B'
+  function paragraphs(body: string, caseId?: number) {
+    return body.split(/\n\n+/).map((paragraph, index) => <p key={index}><Text text={paragraph} onCase={onCase} caseId={caseId} context={context}/></p>)
+  }
+  return <article key={guide.id} className="guide-reader" id={guide.id}>
+    <header className="guide-heading">
+      <p className="eyebrow">Part {part} · Lesson {position + 1} of {data.guides.length}</p>
+      <h2>{guide.title}</h2>
+      <nav className="guide-contents" aria-label="Sections in this lesson">
+        <a href={'#' + guide.id + '-concepts'}>Concepts</a>
+        {cases.length > 0 && <a href={'#' + guide.id + '-cases'}>Cases explained</a>}
+        <a href={'#' + guide.id + '-recall'}>Test yourself</a>
+      </nav>
+    </header>
+    <div className="guide-prose">
+      <section className="guide-concepts" id={guide.id + '-concepts'}>
+        <h3>Concepts</h3>
+        {concepts.map(section => <div key={section.id} id={section.id} className={section.heading === 'Worked example' ? 'guide-example' : 'guide-topic'}>
+          <h4>{section.heading}</h4>
+          {paragraphs(section.body)}
+        </div>)}
+      </section>
+      {cases.length > 0 && <section className="guide-cases" id={guide.id + '-cases'}>
+        <h3>Cases explained</h3>
+        {cases.length > 2 && <nav className="guide-contents guide-case-index" aria-label="Jump to a case">{cases.map(section => <a key={section.id} href={'#' + section.id}>{section.heading.split(' v. ')[0]}</a>)}</nav>}
+        {cases.map(section => <div key={section.id} id={section.id} className="guide-case">
+          <h4><Text text={section.heading} caseId={section.caseId!}/></h4>
+          {paragraphs(section.body, section.caseId!)}
+          <button className="small-button guide-digest" onClick={() => onCase(section.caseId!)} aria-label={'Full digest for ' + section.heading}>Full digest <ArrowUpRight size={15}/></button>
+        </div>)}
+      </section>}
+      <section className="guide-recall" id={guide.id + '-recall'}>
+        <h3>Test yourself</h3>
+        {guide.questions.map(question => <details key={question.prompt}>
+          <summary>{question.prompt}</summary>
+          <p><Text text={question.answer} onCase={onCase} context={context}/></p>
+        </details>)}
+      </section>
+      <section className="guide-authorities">
+        <h3>Provisions and chapter notes</h3>
+        <References ids={guide.readings} jump={jump}/>
+        {related.length > 0 && <><h4>Related cases</h4><ul>{related.map(id => <li key={id}><button className="inline-link" onClick={() => onCase(id)}>{data.cases[id - 1].title}<ArrowUpRight size={14}/></button></li>)}</ul></>}
+      </section>
+      <details className="guide-research">
+        <summary>Read the detailed research and citations</summary>
+        <p className="muted">From the narrative report · Research as of {data.asOf}</p>
+        <Document text={guide.research} onCase={onCase}/>
+      </details>
+    </div>
+    <nav className="guide-neighbors" aria-label="Adjacent guides">
+      {previous && <button className="small-button" onClick={() => select(previous.id)}><ArrowLeft size={17}/>{previous.title}</button>}
+      {next && <button className="small-button" onClick={() => select(next.id)}>{next.title}<ArrowRight size={17}/></button>}
+    </nav>
+  </article>
+}
+
+const headings: Record<Exclude<StudyTab, 'Guides'>, [string, string]> = {
+  Chapters: ['Chapter notes', 'Read the full explanation, verbatim provision, citation and verification for every slide.'],
+  Cases: ['Case digests', 'Read the Court’s reasoning, votes, and separate opinions.'],
   Timeline: ['Constitutional timeline', 'Trace the cases, statutes and reported developments across five eras.'],
   Compare: ['Compare the rules', 'Explore the procedures side by side, then test them on examples.'],
   Practice: ['Active recall', 'Test a rule, flip a card, or spot an issue before revealing the analysis.'],
@@ -206,7 +281,7 @@ const headings: Record<StudyTab, [string, string]> = {
 }
 
 type StudyProps = {
-  tab: StudyTab; setTab: (tab: StudyTab) => void; jump: Jump; personal: Personal; setPersonal: SetPersonal;
+  tab: StudyTab; setTab: (tab: StudyTab, target?: string) => void; jump: Jump; personal: Personal; setPersonal: SetPersonal;
   anchor: string; openSource: (slide: Slide) => void; onCase: OpenCase; search: () => void;
 }
 
@@ -215,7 +290,12 @@ export function Study({ tab, setTab, jump, personal, setPersonal, anchor, openSo
   const [badge, setBadge] = useState('')
   const [caseFilter, setCaseFilter] = useState('')
   const [progress, setProgress] = useState(0)
+  const [lastGuide, setLastGuide] = useStored('last-guide', data.guides[0].id)
   const body = useRef<HTMLDivElement>(null)
+  const reading = tab === 'Chapters' || tab === 'Guides'
+  const activeGuide = data.guides.find(guide => guide.id === anchor || guide.sections.some(section => section.id === anchor))
+    ?? data.guides.find(guide => guide.id === lastGuide) ?? data.guides[0]
+  useEffect(() => { if (tab === 'Guides') setLastGuide(activeGuide.id) }, [activeGuide.id, setLastGuide, tab])
   const all = data.full.map(id => slides[id])
   const selectedCase = data.cases.find(item => String(item.id) === caseFilter)
   const caseNames = selectedCase?.title.split(/; | and (?=[A-Z])/).map(title => title.split(' v. ')[0]) ?? []
@@ -239,7 +319,7 @@ export function Study({ tab, setTab, jump, personal, setPersonal, anchor, openSo
     window.addEventListener('scroll', update, {passive: true})
     window.addEventListener('resize', update)
     return () => { window.removeEventListener('scroll', update); window.removeEventListener('resize', update) }
-  }, [tab, code, badge, caseFilter])
+  }, [tab, code, badge, caseFilter, anchor])
   useEffect(() => {
     if (!anchor) return
     const frame = requestAnimationFrame(() => {
@@ -247,7 +327,7 @@ export function Study({ tab, setTab, jump, personal, setPersonal, anchor, openSo
       const target = document.getElementById(id)
       if (target) {
         target.closest('details')?.setAttribute('open', '')
-        target.querySelector('details')?.setAttribute('open', '')
+        if (tab === 'Sources') target.querySelector('details')?.setAttribute('open', '')
         target.scrollIntoView({block: 'start'})
       }
     })
@@ -261,13 +341,19 @@ export function Study({ tab, setTab, jump, personal, setPersonal, anchor, openSo
     <header className="study-hero"><div className="study-width">
       <div className="eyebrow"><span className="gold-rule"/> THE 1987 PHILIPPINE CONSTITUTION</div>
       <h1>Constituent <em>Power</em></h1>
-      <div className="study-hero-bottom"><p>Study library</p><div className="row-wrap"><button className="small-button" onClick={search}><Search size={17}/> Search library</button><button className="small-button" onClick={() => window.print()}><Printer size={17}/> Print / PDF</button></div></div>
+      <div className="study-hero-bottom"><p>Hover, focus, or tap underlined terms for definitions.</p><div className="row-wrap"><button className="small-button" onClick={search}><Search size={17}/> Search library</button><button className="small-button" onClick={() => window.print()}><Printer size={17}/> Print / PDF</button></div></div>
     </div></header>
     <nav className="study-tabs" aria-label="Study sections"><div className="study-width">{studyTabs.map(name => <button key={name} aria-current={tab === name ? 'page' : undefined} onClick={() => setTab(name)}>{name}</button>)}</div><div className="reading-progress" role="progressbar" aria-label="Reading progress" aria-valuenow={progress}><span style={{width: progress + '%'}}/></div></nav>
-    <div className={`study-width study-layout ${tab !== 'Chapters' ? 'wide-study' : ''}`} ref={body}>
-      {tab === 'Chapters' && <aside className="study-outline"><h2>On this syllabus</h2><nav aria-label="Study syllabus">{syllabus.map(([value, name, id]) => <button key={value} aria-current={code === value ? 'true' : undefined} onClick={() => jump(id)}><span>{value}</span>{name}<ChevronRight size={14}/></button>)}</nav><p>Research as of {data.asOf}</p></aside>}
+    <div className={`study-width study-layout ${reading ? '' : 'wide-study'}`} ref={body}>
+      {reading && <aside className="study-outline"><h2>On this syllabus</h2><nav aria-label="Study syllabus">
+        {tab === 'Guides' ? <div className="syllabus-parts">{[['a', 'Popular sovereignty'], ['b', 'Amendment and revision']].map(([part, label]) => <div key={part} className="syllabus-part">
+          <h3>{part.toUpperCase()} · {label}</h3>
+          <div className="syllabus-lessons">{data.guides.filter(guide => guide.code.startsWith(part)).map(guide => <button key={guide.id} aria-current={activeGuide.id === guide.id ? 'page' : undefined} onClick={() => setTab('Guides', guide.id)}><span>{guide.code.split('.')[1]}</span>{guide.code === part ? 'Overview' : guide.title}<ChevronRight size={14}/></button>)}</div>
+        </div>)}</div> : syllabus.map(([value, name, id]) => <button key={value} aria-current={code === value ? 'true' : undefined} onClick={() => jump(id)}><span>{value}</span>{name}<ChevronRight size={14}/></button>)}
+      </nav><p>Research as of {data.asOf}</p></aside>}
       <section className="study-body">
-        <h2>{headings[tab][0]}</h2><p className="study-description">{headings[tab][1]}</p>
+        {tab !== 'Guides' && <><h2>{headings[tab][0]}</h2><p className="study-description">{headings[tab][1]}</p></>}
+        {tab === 'Guides' && <GuideReader guide={activeGuide} select={id => setTab('Guides', id)} jump={jump} onCase={onCase}/>}
         {tab === 'Chapters' && <>
           <div className="study-filters">
             <label>Syllabus<select aria-label="Syllabus" value={code} onChange={event => setCode(event.target.value)}><option value="">All syllabus items</option>{syllabus.map(([value, name]) => <option key={value} value={value}>{value} · {name}</option>)}<option value="all">Opening & closing</option></select></label>

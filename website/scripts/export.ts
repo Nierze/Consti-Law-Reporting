@@ -1,15 +1,15 @@
 import { mkdir } from 'node:fs/promises'
 import { resolve } from 'node:path'
 import { makePptx } from '../src/pptx'
-import type { DeckKind } from '../src/data'
+import { deckOptions } from '../src/data'
 
-const choice = process.argv[2] ?? 'both'
-if (!['short', 'full', 'both'].includes(choice)) throw new Error('Use npm run export -- short, full, or both.')
+const choice = process.argv[2] ?? 'all'
+const options = deckOptions.filter(option => choice === 'all' || choice === option.slug || (choice === 'both' && option.id !== 'partB'))
+if (!options.length) throw new Error('Use npm run export -- part-b, short, full, both, or all.')
 const output = resolve(process.argv[3] ?? 'exports')
 await mkdir(output, {recursive: true})
-const kinds: DeckKind[] = choice === 'both' ? ['short', 'full'] : [choice as DeckKind]
-for (const kind of kinds) {
-  const name = resolve(output, `constituent-power-${kind}.pptx`)
-  await makePptx(kind).writeFile({fileName: name, compression: true})
+for (const {id, slug} of options) {
+  const name = resolve(output, `constituent-power-${slug}.pptx`)
+  await makePptx(id).writeFile({fileName: name, compression: true})
   console.log(name)
 }

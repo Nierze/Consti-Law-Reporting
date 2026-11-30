@@ -1,19 +1,28 @@
 import json from './generated.json'
 import research from './research.generated.json'
 
-export type Slide = Omit<typeof json.slides[number], 'sourceIds' | 'correctionIds'> & { sourceIds: string[]; correctionIds: number[] }
+type PartBLecture = typeof json.partBSlides[number]['partB']
+type BaseSlide = Omit<typeof json.slides[number], 'sourceIds' | 'correctionIds'> & { sourceIds: string[]; correctionIds: number[] }
+export type Slide = BaseSlide & { partB?: PartBLecture }
 export const data = { ...json, ...research } as Omit<typeof json, 'slides'> & typeof research & { slides: Slide[] }
 export type Case = typeof data.cases[number]
 export type QuizItem = typeof data.quiz[number]
 export type Source = typeof data.sources[number]
-export type DeckKind = 'short' | 'full'
-export const slides = Object.fromEntries(data.slides.map(slide => [slide.id, slide])) as Record<string, Slide>
+export const deckOptions = [
+  {id: 'partB', label: 'Part B', title: 'Part B · Amendment and revision', slug: 'part-b'},
+  {id: 'short', label: 'Short', title: 'Short deck', slug: 'short'},
+  {id: 'full', label: 'Full', title: 'Full deck', slug: 'full'},
+] as const
+export type DeckKind = typeof deckOptions[number]['id']
+export const slides = Object.fromEntries([...data.slides, ...data.partBSlides].map(slide => [slide.id, slide])) as Record<string, Slide>
 export const syllabus = [
   ['a', 'Framework', 'T1'], ['a.i', 'Constituent power', 'X1'], ['a.ii', 'Electoral power', 'E1'],
   ['a.iii', 'Initiative & referendum', 'I1'], ['a.iv', 'Recall', 'R1'], ['b', 'Amendment procedure', 'X6'], ['b.i', 'Lambino', 'L1'],
 ] as const
-export const sectionLabel = (slide: Slide) => syllabus.find(([code]) => code === slide.syllabus)?.[1] ?? (slide.id[0] === 'C' ? 'Closing' : 'Opening')
+export const partBTopics = [['b', 'Overview'], ['b.i', 'Generally'], ['b.ii', 'Proposal'], ['b.iii', 'Ratification']] as const
+export const sectionLabel = (slide: Slide) => slide.partB?.group ?? syllabus.find(([code]) => code === slide.syllabus)?.[1] ?? (slide.id[0] === 'C' ? 'Closing' : 'Opening')
 export const getDeck = (deck: DeckKind) => data[deck].map(id => slides[id])
+export const deckOption = (kind: DeckKind) => deckOptions.find(option => option.id === kind) ?? deckOptions[0]
 export const sourceFor = (slide: Slide) => data.sources.filter(source => slide.sourceIds.includes(source.id))
 export const isQuote = (quote: string) => !/^(?:none|n\/a)(?:$|\s*\()/i.test(quote)
 export const plain = (text: string) => text.replace(/\[([^\]]+)\]\(https?:\/\/[^)]+\)/g, '$1').replace(/\*\*([^*]+)\*\*|\*([^*]+)\*/g, (_, bold, italic) => bold ?? italic)

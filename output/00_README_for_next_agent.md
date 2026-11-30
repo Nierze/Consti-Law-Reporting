@@ -141,6 +141,25 @@ Rule for conflicts among notes: where the notes conflict, prefer the source that
 - **Con-Com:** the 1986 Constitutional Commission; its Record is cited as R.C.C.
 - **RBH:** Resolution of Both Houses (a Cha-cha vehicle), as used in news about 2024-2026.
 - **BSKE:** Barangay and Sangguniang Kabataan Elections.
-- **BARMM / BTA / BOL:** Bangsamoro Autonomous Region in Muslim Mindanao / Bangsamoro Transition Authority / Bangsamoro Organic Law (R.A. 11054).
+- **BARMM:** Bangsamoro Autonomous Region in Muslim Mindanao.
+- **BTA:** Bangsamoro Transition Authority, the interim government of the Bangsamoro region.
+- **BOL:** Bangsamoro Organic Law (R.A. 11054), the law establishing the Bangsamoro region's governing framework.
 - **GAA:** General Appropriations Act.
 - **Sanggunian:** a local legislative body.
+- **Certiorari:** in these cases, a petition asking a court to set aside or modify an act taken without or in excess of jurisdiction, including when grave abuse of discretion amounts to a jurisdictional error (Rule 65).
+- **Mandamus:** a remedy asking a court to compel the performance of a duty specifically required by law (Rule 65).
+- **Temporary restraining order (TRO):** a short-term court order that pauses a challenged act while the court considers whether to grant preliminary relief (Rule 58).
+- **Moot:** a live controversy has disappeared, so a ruling would generally have no practical effect.
+- **Ultra vires:** beyond the legal powers of the person or body that acted.
+- **Res judicata:** the rule that a final judgment can prevent the same claim or an issue already decided from being litigated again.
+- **Ratification:** the voters' formal approval of a proposed constitutional change in a plebiscite (Art. XVII, Sec. 4).
+- **Obiter dictum:** an observation in a judicial opinion that was unnecessary to decide the case and carries no binding force as precedent.
+- **Ponencia:** the main written opinion of the court, authored by the ponente.
+- **Fallo:** the part of a decision that states the court's formal judgment or orders, often introduced by “WHEREFORE.”
+- **Concurring opinion:** a separate opinion that agrees with the judgment and gives additional or different reasons.
+- **Dissent:** a separate opinion explaining why a judge disagrees with all or part of the court's judgment.
+- **Initiative:** a procedure by which voters directly propose a measure. The rules depend on whether the proposal concerns ordinary legislation, a local measure, or the Constitution.
+- **Fair submission:** presenting a constitutional proposal so voters have a meaningful opportunity to understand it before voting.
+- **Single plebiscite:** in Tolentino, the requirement under the 1935 Constitution to submit the convention's proposals together in one vote, giving voters the context to assess them.
+- **Quantitative test:** in Lambino, examining how many constitutional provisions the proposal affects and how extensively it changes them.
+- **Qualitative test:** in Lambino, asking whether a proposal changes the basic governmental plan or a fundamental constitutional principle.

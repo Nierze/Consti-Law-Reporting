@@ -107,11 +107,12 @@ Every digest below is built from the full decision text read by the researchers 
 - **Source:** https://lawphil.net/judjuris/juri1970/sep1970/gr_32432_1970.html
 - **Verification:** VERIFIED-PRIMARY.
 
-### 9. Del Rosario v. COMELEC
+### 9. Del Rosario v. Carbonell
 
 - **G.R. No.:** L-32476 | **Date:** October 20, 1970 | **Ponente:** Makasiar, J. | 35 SCRA 367
-- **Doctrine:** "'amendment' includes the 'revision' or total overhaul of the entire Constitution," immaterial once ratified. Seen only as quoted in Occeña and Sanidad.
-- **Verification:** VERIFIED-QUOTED-IN-DECISION.
+- **Doctrine:** "'amendment' includes the 'revision' or total overhaul of the entire Constitution," immaterial once ratified. Quoted in Occeña and Sanidad.
+- **Source:** https://chanrobles.com/scdecisions/jurisprudence1970/oct1970/gr_32476_1970.php
+- **Verification:** VERIFIED-PRIMARY. Some study references use the short label “Del Rosario v. COMELEC.”
 
 ### 10. Tolentino v. COMELEC
 
@@ -251,10 +252,11 @@ Every digest below is built from the full decision text read by the researchers 
 - **Source:** https://lawphil.net/judjuris/juri2014/nov2014/gr_212584_2014.html ; https://elibrary.judiciary.gov.ph/thebookshelf/showdocsfriendly/1/58598
 - **Verification:** VERIFIED-PRIMARY. A Feb. 2015 ruling on Bayron's own petition about counting the one-year limit is reported only in news and was not retrieved.
 
-### 25. Sanchez v. COMELEC and Marquez v. COMELEC (do not cite for holdings)
+### 25. Sanchez v. COMELEC and Marquez v. COMELEC
 
-- **Sanchez v. COMELEC**, 193 SCRA 317 (1991): known only through Angobung's quotations (Res. 2272 valid under B.P. 337, Sec. 59). G.R. number not confirmed.
+- **Sanchez v. COMELEC**, G.R. Nos. 94459-60 (Jan. 24, 1991), 193 SCRA 317. Butuan Mayor Guillermo R. Sanchez and Vice Mayor Carlito T. Tan challenged their recall proceedings. Angobung cites the ruling on COMELEC's authority to issue Resolution No. 2272. https://lawphil.net/judjuris/juri1991/jan1991/gr_94459_1991.html
 - **Marquez v. COMELEC**, G.R. No. 238274 (notice of Nov. 9, 2021): Mayor Celestino Marquez of Pandi, Bulacan; reported as dismissed as moot; notes that Res. 10649 repealed Res. 7505. Known only through a LegalDex summary (https://legaldex.com/jurisprudence/marquez-v-commission-on-elections-gr-no-238274-notice); UNVERIFIED against the Court's notice.
+- **Verification:** VERIFIED-PRIMARY for Sanchez; UNVERIFIED for Marquez.
 
 ---
 
@@ -299,4 +301,17 @@ Every digest below is built from the full decision text read by the researchers 
 
 - **Macalintal (2023):** G.R. No. 263590, June 27, 2023, Kho, Jr., J. (En Banc). R.A. 11935 (postponing the Dec. 5, 2022 BSKE) unconstitutional; compelling-reasons test for postponement. Separate opinions exist by Gesmundo (C.J.), Singh, Dimaampao, Zalameda, Lazaro-Javier, Caguioa and Leonen (per the header); the vote line was not recorded in the notes. https://lawphil.net/judjuris/juri2023/jun2023/gr_263590_2023.html
 - **Ali v. BTA Parliament:** G.R. Nos. E-02219 and E-02235, Sept. 30, 2025, Zalameda, J. Enjoined enforcement of BAA 77, declared BAA 58 unconstitutional, ordered districts determined by Oct. 30, 2025 and elections "not later than March 31, 2026"; Leonen, A.C.J., concurred in part and dissented in part (Rosario and Kho, JJ., joined). https://lawphil.net/judjuris/juri2025/sep2025/gr_02219_2025.html
+- **Verification:** VERIFIED-PRIMARY.
+
+### 32. United Democratic Opposition v. COMELEC (UNIDO)
+
+- **G.R. No.:** 56515
+- **Date:** April 3, 1981
+- **Ponente:** Barredo, J. (En Banc)
+- **Facts:** The United Democratic Opposition campaigned against proposed amendments to the 1973 Constitution. After broadcasters aired presidential programs advocating approval, UNIDO asked COMELEC to secure comparable access for its side. COMELEC denied the request.
+- **Issue:** Do the rules on fair media access during elections apply to a constitutional plebiscite, and did the record justify ordering broadcasters to grant the requested access?
+- **Ruling:** Appeal dismissed. UNIDO needed to show that a particular broadcaster had denied the relevant access and give the broadcaster an opportunity to be heard before relief could be ordered against it.
+- **Doctrine:** Fair submission gives voters an adequate opportunity to understand the proposal. The Court treated the then-applicable election rules on equal media access as extending to constitutional plebiscites.
+- **Separate opinion:** Teehankee dissented and would have given the petition due course.
+- **Source:** https://lawphil.net/judjuris/juri1981/apr1981/gr_56515_1981.html
 - **Verification:** VERIFIED-PRIMARY.

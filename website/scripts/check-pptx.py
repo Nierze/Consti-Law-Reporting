@@ -11,7 +11,7 @@ A = 'http://schemas.openxmlformats.org/drawingml/2006/main'
 P = 'http://schemas.openxmlformats.org/presentationml/2006/main'
 NAMESPACES = {'a': A, 'p': P}
 data = json.loads((ROOT / 'src/generated.json').read_text())
-slides = {slide['id']: slide for slide in data['slides']}
+slides = {slide['id']: slide for slide in data['slides'] + data['partBSlides']}
 
 original = {}
 for path in (ROOT.parent / 'output').glob('02_content_*.md'):
@@ -26,8 +26,8 @@ for slide_id, quote in original.items():
 def get_text(element):
     return '\n'.join(t.text or '' for t in element.iter(f'{{{A}}}t'))
 
-for kind in ('short', 'full'):
-    path = Path(sys.argv[1]) / f'browser-{kind}.pptx' if len(sys.argv) > 1 else ROOT / 'exports' / f'constituent-power-{kind}.pptx'
+for kind, slug in (('partB', 'part-b'), ('short', 'short'), ('full', 'full')):
+    path = Path(sys.argv[1]) / f'browser-{slug}.pptx' if len(sys.argv) > 1 else ROOT / 'exports' / f'constituent-power-{slug}.pptx'
     with ZipFile(path) as zip_file:
         names = zip_file.namelist()
         assert zip_file.testzip() is None
@@ -53,6 +53,12 @@ for kind in ('short', 'full'):
             assert slide['status'] in note_text, (slide_id, 'verification in notes')
             for badge in slide['badges']:
                 assert badge in shape_text, (slide_id, badge)
+            if lecture := slide.get('partB'):
+                assert slide['key'] in shape_text, (slide_id, 'headline on slide')
+                assert slide['explanation'] in note_text, (slide_id, 'speaker notes')
+                assert lecture['reference'] in shape_text, (slide_id, 'source on slide')
+                for panel in lecture['panels']:
+                    assert panel['label'] in shape_text and panel['detail'] in shape_text, (slide_id, panel['label'])
             banned = r'https?://[^\s]*(?:juris\.ph/case/|inquirer\.net|journals\.sagepub\.com)'
             assert not re.search(banned, note_text), slide_id
             if slide['recent']:
@@ -65,6 +71,6 @@ for kind in ('short', 'full'):
                 w, h = int(ext.attrib['cx']), int(ext.attrib['cy'])
                 assert 0 <= x <= x+w <= max_x and 0 <= y <= y+h <= max_y, (slide_id, x, y, w, h)
         assert {'Georgia', 'Arial'} <= declared_fonts, declared_fonts
-        assert native_tables and native_shapes and text_shapes
+        assert native_shapes and text_shapes and (kind == 'partB' or native_tables)
         print(f'{path.name}: {len(data[kind])} slides and notes, {text_shapes} text boxes, {native_tables} native tables, {native_shapes} native shapes, {", ".join(sorted(declared_fonts))}')
 print(f'{len(original)} quote fields match the supplied Markdown.')

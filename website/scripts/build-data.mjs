@@ -111,6 +111,70 @@ const slides = outlineSlides.map(row => {
   return { ...row, ...entry, syllabus, badges, recent: recent.has(row.id), correctionIds: corrections.filter(correction => row.id === 'C2' || correction.slideIds.includes(row.id)).map(correction => correction.id) }
 })
 const byId = new Map(slides.map(slide => [slide.id, slide]))
+const partBFile = readFileSync(new URL('../content/part-b-presentation.md', import.meta.url), 'utf8').replace(/\r\n/g, '\n')
+const partBSlides = split(partBFile, /^## ([\w.]+) \| (.+)$/gm).flatMap(({groups: [code, group], body}) =>
+  split(body, /^### (B\d+) \| (.+)$/gm).map(({groups: [id, title], body}) => {
+    const entry = Object.fromEntries(fields(body).map(({label, text}) => [label, text]))
+    for (const field of ['Headline', 'Lead', 'Panels', 'Notes', 'Citation']) assert(entry[field], `${id} missing ${field}`)
+    const panels = entry.Panels.split('\n').map(line => {
+      const [label, detail] = line.trim().replace(/^- /, '').split(' | ')
+      assert(label && detail, `${id} invalid panel`)
+      return {label, detail}
+    })
+    assert(panels.length >= 2 && panels.length <= 3, `${id} needs two or three panels`)
+    const caseId = entry.Case ? Number(entry.Case) : null
+    const caseItem = cases.find(item => item.id === caseId)
+    if (caseId !== null) assert(caseItem?.urls.length, `${id} missing case source`)
+    const urls = caseItem ? caseItem.urls.slice(0, 1) : links(entry.Source ?? '')
+    assert(urls.length, `${id} missing sources`)
+    const syllabus = code.split('.').slice(0, 2).join('.')
+    const status = title.startsWith('Assigned reading') ? 'SCHOLARSHIP · Assigned journal reading' : 'VERIFIED-PRIMARY · See cited authority'
+    return {
+      id, title, syllabus, section: 0, key: entry.Headline, takeaway: entry.Headline, explanation: entry.Notes,
+      quote: 'none', citation: safeText([entry.Citation, ...urls].join('\n')), status, badges: [status.split(' · ')[0]], recent: false, correctionIds: [],
+      partB: {group, lead: entry.Lead, panels, reference: entry.Citation, caseId},
+    }
+  }),
+)
+const partB = partBSlides.map(slide => slide.id)
+const guideFile = readFileSync(new URL('../content/study-guides.md', import.meta.url), 'utf8').replace(/\r\n/g, '\n')
+const reportSections = split(report, /^## (.+)$/gm)
+const guideResearch = {
+  a: reportSections[0].body,
+  'a.i': reportSections[1].body.split('\n\n').slice(0, 2).join('\n\n'),
+  'a.ii': reportSections[5].body,
+  'a.iii': reportSections[3].body,
+  'a.iv': reportSections[4].body,
+  b: reportSections[1].body.split('\n\n').slice(2).join('\n\n'),
+  'b.i': reportSections[2].body,
+  'b.ii': reportSections[1].body,
+  'b.iii': reportSections[1].body,
+}
+const guides = split(guideFile, /^## ([\w.]+) \| (.+)$/gm).map(({groups: [code, title], body}) => {
+  const readings = body.match(/^Readings: (.+)$/m)[1].split(' ')
+  const caseIds = body.match(/^Cases: (.+)$/m)[1].split(' ').map(Number)
+  const parts = split(body, /^### (.+)$/gm)
+  const recall = parts.pop()
+  assert.equal(recall.groups[0], 'Test yourself', title)
+  const questions = recall.body.split('\n').map(line => {
+    const [prompt, answer] = line.replace(/^- /, '').split(' || ')
+    assert(prompt && answer, title)
+    return {prompt, answer}
+  })
+  assert(readings.every(id => byId.has(id)), title)
+  assert(caseIds.every(id => cases.some(item => item.id === id)), title)
+  assert(parts.length && questions.length >= 2 && guideResearch[code], title)
+  const id = 'guide-' + code.replace('.', '-')
+  const sections = parts.map(({groups: [heading], body}, index) => {
+    const caseSection = heading.match(/^Case (\d+) \| (.+)$/)
+    const caseId = caseSection ? Number(caseSection[1]) : null
+    if (caseId !== null) assert(caseIds.includes(caseId), `${title}: case ${caseId} missing from Cases`)
+    return {id: caseId === null ? id + '-' + (index + 1) : `${id}-case-${caseId}`, heading: caseSection?.[2] ?? heading, body: safeText(body), caseId}
+  })
+  const firstCase = sections.findIndex(section => section.caseId !== null)
+  assert(firstCase === -1 || (firstCase > 0 && sections.slice(firstCase).every(section => section.caseId !== null)), `${title}: explain concepts before cases`)
+  return {id, code, title, readings, caseIds, research: safeText(guideResearch[code]), sections, questions}
+})
 const short = readme.match(/Short path \(about 25 slides\): (.+)\./)[1].split(', ')
 const full = [
   ...slides.filter(slide => /^[OT]/.test(slide.id)).map(slide => slide.id),
@@ -153,8 +217,8 @@ const documents = [
   { id: 'outline', title: 'Master outline', text: safeText(body(outline)) },
   { id: 'practice-supplement', title: 'Additional teaching activities', text: safeText(parts[4].body) },
 ]
-const expected = { slides: 102, cases: 31, quiz: 35, cards: 38, scenarios: 10, diagrams: 10, tables: 8, timeline: 5, short: 25, full: 102, sources: 106, corrections: 21, glossary: 33 }
-const data = { asOf, caveat, slides, sections, short, full, cases, timeline, tables, quiz, cards, scenarios, diagrams, sources, corrections, glossary, documents }
+const expected = { slides: 102, partBSlides: 22, cases: 32, quiz: 35, cards: 38, scenarios: 10, diagrams: 10, tables: 8, timeline: 5, short: 25, full: 102, sources: 106, corrections: 21, glossary: 52, guides: 9 }
+const data = { asOf, caveat, slides, partBSlides, sections, partB, short, full, cases, timeline, tables, quiz, cards, scenarios, diagrams, sources, corrections, glossary, documents, guides }
 assert.equal(timeline.flatMap(era => era.events).length, 89, 'timeline events count')
 assert.equal(tables.flatMap(table => table.grids).length, 9, 'comparison grids count')
 for (const [key, count] of Object.entries(expected)) {
@@ -166,7 +230,7 @@ for (const id of [...short, ...full, ...corrections.flatMap(item => item.slideId
 for (const entry of [...slides, ...cases, ...timeline.flatMap(era => era.events)]) assert(entry.badges.length, JSON.stringify(entry))
 assert.equal(Object.keys(derived).length + parsedSlides.length, slides.length)
 for (const source of sources.filter(source => source.part !== 8)) assert(source.status && source.badges.length, source.title)
-for (const slide of slides) {
+for (const slide of [...slides, ...partBSlides]) {
   const direct = links(slide.citation)
   const inherited = refs(slide.citation).flatMap(id => links(byId.get(id).citation))
   const citedNames = [...slide.citation.matchAll(/\b(Lambino|Santiago|Angobung|Gonzales|Sanidad|Kabataan|Macalintal|R\.A\. 9244)(?= text| \(link| v\. |;|$)/g)].map(match => match[1])
@@ -175,9 +239,9 @@ for (const slide of slides) {
     (source.part === 1 && source.title.startsWith('Juris PH constitution') && [...direct, ...inherited].some(url => url.includes('juris.ph/constitution/'))))).map(source => source.id)
 }
 assert.equal(Object.values(data).flatMap(value => links(JSON.stringify(value))).filter(forbidden).length, 0, 'Excluded URL escaped into the site data')
-const { cases: caseDigests, timeline: chronology, diagrams: diagramSpecs, documents: libraryDocuments, ...core } = data
+const { cases: caseDigests, timeline: chronology, diagrams: diagramSpecs, documents: libraryDocuments, guides: studyGuides, ...core } = data
 writeFileSync(new URL('../src/generated.json', import.meta.url), JSON.stringify(core))
 writeFileSync(new URL('../src/research.generated.json', import.meta.url), JSON.stringify({
-  cases: caseDigests, timeline: chronology, diagrams: diagramSpecs, documents: libraryDocuments,
+  cases: caseDigests, timeline: chronology, diagrams: diagramSpecs, documents: libraryDocuments, guides: studyGuides,
 }))
 console.log('Content validated', Object.fromEntries(Object.keys(expected).map(key => [key, data[key].length])))
